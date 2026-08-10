@@ -117,6 +117,17 @@ The waveform demonstrates:
 | `syn_fifo_tb.v` | Testbench for FIFO verification |
 | `fifo_waveform.png` | Vivado behavioral simulation waveform |
 
+## Verification Test Cases
+
+| Test Case | Operation | Expected Result | Status |
+|-----------|-----------|-----------------|--------|
+| Reset | `reset = 1` | FIFO becomes empty | PASS |
+| Write | Write data when `full = 0` | Data stored successfully | PASS |
+| Read | Read data when `empty = 0` | Data returned in FIFO order | PASS |
+| FIFO Order | Write `B5, D4, C3, A1` | Read `B5, D4, C3, A1` | PASS |
+| Full Condition | Write 8 entries | `full = 1` | PASS |
+| Empty Condition | Read all stored entries | `empty = 1` | PASS |
+
 ## Tools & Technologies
 
 - Verilog HDL
@@ -136,17 +147,6 @@ The waveform demonstrates:
 - RTL design
 - Verilog testbench development
 - Functional verification
-
-## Verification Test Cases
-
-| Test Case | Operation | Expected Result | Status |
-|-----------|-----------|-----------------|--------|
-| Reset | `reset = 1` | FIFO becomes empty | PASS |
-| Write | Write data when `full = 0` | Data stored successfully | PASS |
-| Read | Read data when `empty = 0` | Data returned in FIFO order | PASS |
-| FIFO Order | Write `B5, D4, C3, A1` | Read `B5, D4, C3, A1` | PASS |
-| Full Condition | Write 8 entries | `full = 1` | PASS |
-| Empty Condition | Read all stored entries | `empty = 1` | PASS |
 
 ## Author
 
