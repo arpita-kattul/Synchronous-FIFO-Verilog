@@ -94,3 +94,18 @@ The simulation confirms that data is read in the same order in which it was writ
 
 The `full` flag is asserted when all 8 FIFO locations are occupied, while the `empty` flag is asserted when no valid data remains in the FIFO.
 
+## Simulation Waveform
+
+The following waveform shows the synchronous FIFO during behavioral simulation.
+
+The waveform demonstrates:
+
+- FIFO reset
+- Write operations
+- Read operations
+- Correct FIFO data ordering
+- `full` flag assertion
+- `empty` flag assertion
+
+![Synchronous FIFO Waveform](synchronous_fifo_waveform.png)
+
