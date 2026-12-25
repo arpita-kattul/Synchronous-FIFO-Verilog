@@ -106,11 +106,9 @@ The acceptance of read and write requests depends on the FIFO occupancy before t
 | Individual test tasks | Verify specific functionality and corner cases |
 
 
-### SystemVerilog Simulation Results
+#### Read and Write Verification
 
-The self-checking SystemVerilog testbench was simulated using Verilator and Vivado XSim.
-
-![Verification Waveforms](syn_fifo_rw.png)
+![Read and Write Verification Waveforms](syn_fifo_rw.png)
 
 #### Overflow Verification
 
