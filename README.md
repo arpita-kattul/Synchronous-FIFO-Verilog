@@ -86,10 +86,6 @@ The acceptance of read and write requests depends on the FIFO occupancy before t
 
 ## SystemVerilog Verification
 
-The original Verilog testbench was extended into a reusable, self-checking SystemVerilog testbench to verify the functionality and corner cases of the synchronous FIFO.
-
-### Verification Methodology
-
 - Developed reusable tasks for reset, write, read and simultaneous read/write operations.
 - Implemented a queue-based reference model to track expected FIFO data.
 - Compared actual DUT output against expected data using self-checking comparisons.
@@ -114,19 +110,19 @@ The original Verilog testbench was extended into a reusable, self-checking Syste
 
 The self-checking SystemVerilog testbench was simulated using Verilator and Vivado XSim.
 
-- [Verification Waveforms](syn_fifo_rw.png)
+![Verification Waveforms](syn_fifo_rw.png)
 
 #### Overflow Verification
 
-![Overflow](sv_waveforms/overflow.png)
+![Overflow](syn_fifo_overflow.png)
 
 #### Pointer Wraparound Verification
 
-![Pointer Wraparound](sv_waveforms/wraparound.png)
+![Pointer Wraparound](syn_fifo_pointerwraparound.png)
 
 #### Simultaneous Read and Write — Full FIFO
 
-![Simultaneous Read and Write](sv_waveforms/simultaneous_rw_full.png)
+![Simultaneous Read and Write](syn_fifo_simul_rw.png)
 
 ## Project Structure
 
@@ -134,7 +130,6 @@ The self-checking SystemVerilog testbench was simulated using Verilator and Viva
 |---|---|
 | `syn_fifo.v` | Synchronous FIFO RTL design |
 | `syn_fifo_sv_tb.sv` | Self-checking SystemVerilog testbench |
-| `sv_waveforms/` | SystemVerilog verification waveforms |
 | `README.md` | Project documentation |
 
 ## Verification Test Cases
@@ -144,15 +139,13 @@ The self-checking SystemVerilog testbench was simulated using Verilator and Viva
 | 1 | Initial Reset | FIFO becomes empty | PASS |
 | 2 | Single Write | Data accepted and empty flag deasserted | PASS |
 | 3 | Single Write and Read | Correct data returned | PASS |
-| 4 | FIFO Ordering | Data returned in insertion order | PASS |
-| 5 | Multiple Writes and Reads | All transactions match reference data | PASS |
-| 6 | Overflow | Write rejected when FIFO is full | PASS |
-| 7 | Underflow | Read rejected when FIFO is empty | PASS |
-| 8 | Pointer Wraparound | Correct data ordering across pointer rollover | PASS |
-| 9 | Simultaneous RW — Partial | Both operations accepted, occupancy unchanged | PASS |
-| 10 | Simultaneous RW — Full | Read accepted, write rejected | PASS |
-| 11 | Simultaneous RW — Empty | Write accepted, read rejected | PASS |
-| 12 | Reset with Stored Data | FIFO becomes empty and subsequent transactions work correctly | PASS |
+| 4 | Multiple Writes and Reads | All transactions match reference data | PASS |
+| 5 | Overflow | Write rejected when FIFO is full | PASS |
+| 6 | Underflow | Read rejected when FIFO is empty | PASS |
+| 7 | Pointer Wraparound | Correct data ordering across pointer rollover | PASS |
+| 8 | Simultaneous RW — Full | Read accepted, write rejected | PASS |
+| 9 | Simultaneous RW — Empty | Write accepted, read rejected | PASS |
+| 10 | Reset with Stored Data | FIFO becomes empty and subsequent transactions work correctly | PASS |
 
 ## Tools & Technologies
 
