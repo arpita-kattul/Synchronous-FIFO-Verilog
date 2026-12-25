@@ -1,8 +1,8 @@
 #  Synchronous FIFO — Verilog RTL and SystemVerilog Verification
 
-A synchronous FIFO (First-In First-Out) memory design implemented and verified using Verilog HDL.
+A synchronous FIFO (First-In First-Out) memory design implemented using Verilog HDL and verified using Verilog and SystemVerilog testbenches.
 
-This project implements an 8-bit wide, 8-entry synchronous FIFO with write and read control, full and empty status flags, and dedicated testbench verification.
+This project implements an 8-bit wide, 8-entry synchronous FIFO with write and read control, full and empty status flags, and a self-checking SystemVerilog testbench with a queue-based reference model and 10 directed test cases.
 
 ## Overview
 
@@ -74,81 +74,129 @@ The FIFO uses a single clock for both operations, making the design synchronous.
 | `write_en = 0` | No write operation |
 | `read_en = 0` | No read operation |
 
-## Simulation and Verification
+### Simultaneous Read and Write Operations
 
-The FIFO was simulated and verified using Vivado behavioral simulation.
+| FIFO Condition | Read Operation | Write Operation | Occupancy |
+|---|---|---|---|
+| Partially filled | Accepted | Accepted | Unchanged |
+| Full | Accepted | Rejected | Decreases by 1 |
+| Empty | Rejected | Accepted | Increases by 1 |
 
-The testbench verifies the following operations:
+The acceptance of read and write requests depends on the FIFO occupancy before the active clock edge.
 
-1. FIFO reset
-2. Writing data into the FIFO
-3. Reading data from the FIFO
-4. Verifying FIFO order
-5. Filling the FIFO to test the `full` condition
-6. Reading data until the FIFO becomes empty
-7. Verifying the `empty` condition
+## SystemVerilog Verification
 
-### Verification Result
+The original Verilog testbench was extended into a reusable, self-checking SystemVerilog testbench to verify the functionality and corner cases of the synchronous FIFO.
 
-The simulation confirms that data is read in the same order in which it was written, demonstrating correct First-In, First-Out behavior.
+### Verification Methodology
 
-The `full` flag is asserted when all 8 FIFO locations are occupied, while the `empty` flag is asserted when no valid data remains in the FIFO.
+- Developed reusable tasks for reset, write, read and simultaneous read/write operations.
+- Implemented a queue-based reference model to track expected FIFO data.
+- Compared actual DUT output against expected data using self-checking comparisons.
+- Used arrays and loops to automate multiple transactions.
+- Applied stimulus at the negative clock edge and sampled read data after the DUT's positive-edge update.
+- Organized individual test cases into separate automatic tasks.
+- Modelled valid and invalid transactions based on reference queue occupancy.
 
-## Simulation Waveform
+### Testbench Components
 
-The following waveform shows the synchronous FIFO during behavioral simulation.
+| Component | Purpose |
+|---|---|
+| `reset_fifo()` | Resets the DUT and reference queue |
+| `write_fifo()` | Generates write stimulus |
+| `read_fifo()` | Generates read stimulus and captures output |
+| `simultaneous_rw()` | Generates concurrent read and write requests |
+| `expected_queue` | Maintains expected FIFO data |
+| Individual test tasks | Verify specific functionality and corner cases |
 
-The waveform demonstrates:
 
-- FIFO reset
-- Write operations
-- Read operations
-- Correct FIFO data ordering
-- `full` flag assertion
-- `empty` flag assertion
+### SystemVerilog Simulation Results
 
-![Synchronous FIFO Waveform](synchronous_fifo_waveform.png)
+The self-checking SystemVerilog testbench was simulated using Verilator and Vivado XSim.
+
+- [Verification Waveforms](syn_fifo_rw.png)
+
+#### Overflow Verification
+
+![Overflow](sv_waveforms/overflow.png)
+
+#### Pointer Wraparound Verification
+
+![Pointer Wraparound](sv_waveforms/wraparound.png)
+
+#### Simultaneous Read and Write — Full FIFO
+
+![Simultaneous Read and Write](sv_waveforms/simultaneous_rw_full.png)
 
 ## Project Structure
 
-| File | Description |
-|------|-------------|
+| File / Folder | Description |
+|---|---|
 | `syn_fifo.v` | Synchronous FIFO RTL design |
-| `syn_fifo_tb.v` | Testbench for FIFO verification |
-| `fifo_waveform.png` | Vivado behavioral simulation waveform |
+| `syn_fifo_sv_tb.sv` | Self-checking SystemVerilog testbench |
+| `sv_waveforms/` | SystemVerilog verification waveforms |
+| `README.md` | Project documentation |
 
 ## Verification Test Cases
 
-| Test Case | Operation | Expected Result | Status |
-|-----------|-----------|-----------------|--------|
-| Reset | `reset = 1` | FIFO becomes empty | PASS |
-| Write | Write data when `full = 0` | Data stored successfully | PASS |
-| Read | Read data when `empty = 0` | Data returned in FIFO order | PASS |
-| FIFO Order | Write `B5, D4, C3, A1` | Read `B5, D4, C3, A1` | PASS |
-| Full Condition | Write 8 entries | `full = 1` | PASS |
-| Empty Condition | Read all stored entries | `empty = 1` | PASS |
+| No. | Test Case | Expected Result | Status |
+|---|---|---|---|
+| 1 | Initial Reset | FIFO becomes empty | PASS |
+| 2 | Single Write | Data accepted and empty flag deasserted | PASS |
+| 3 | Single Write and Read | Correct data returned | PASS |
+| 4 | FIFO Ordering | Data returned in insertion order | PASS |
+| 5 | Multiple Writes and Reads | All transactions match reference data | PASS |
+| 6 | Overflow | Write rejected when FIFO is full | PASS |
+| 7 | Underflow | Read rejected when FIFO is empty | PASS |
+| 8 | Pointer Wraparound | Correct data ordering across pointer rollover | PASS |
+| 9 | Simultaneous RW — Partial | Both operations accepted, occupancy unchanged | PASS |
+| 10 | Simultaneous RW — Full | Read accepted, write rejected | PASS |
+| 11 | Simultaneous RW — Empty | Write accepted, read rejected | PASS |
+| 12 | Reset with Stored Data | FIFO becomes empty and subsequent transactions work correctly | PASS |
 
 ## Tools & Technologies
 
 - Verilog HDL
+- SystemVerilog
 - Xilinx Vivado
-- Vivado Behavioral Simulation
+- Vivado XSim
+- Verilator
 - GitHub
 
 ## Key Concepts Demonstrated
 
-- Synchronous FIFO design
+### RTL Design
+
+- Synchronous FIFO architecture
 - Memory arrays
 - Read and write pointers
 - FIFO occupancy counter
 - Full and empty flag generation
-- Sequential logic
-- Control logic
-- RTL design
-- Verilog testbench development
-- Functional verification
+- Sequential and control logic
+- Overflow and underflow protection
+- Circular buffer operation
+
+### SystemVerilog Verification
+
+- Logic data types
+- Static unpacked arrays
+- Queues and queue manipulation methods
+- Automatic tasks
+- Input and output task arguments
+- For, foreach and repeat loops
+- Event-based synchronization
+- Queue-based reference modelling
+- Self-checking testbench development
+- Directed corner-case verification
+
+## Future Improvements
+
+- Class-based verification environment
+- Constrained random stimulus
+- Functional coverage
+- SystemVerilog Assertions (SVA)
+- UVM-based verification
 
 ## Author
 
 **Arpita Kattul**
-
