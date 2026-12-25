@@ -1,4 +1,4 @@
-# Synchronous FIFO — Verilog
+#  Synchronous FIFO — Verilog RTL and SystemVerilog Verification
 
 A synchronous FIFO (First-In First-Out) memory design implemented and verified using Verilog HDL.
 
